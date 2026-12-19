@@ -1,56 +1,76 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
+import { Camera, Leaf, Truck } from 'lucide-react'
 import { Img } from '../components/Img'
-import { Lines, Unveil } from '../components/Motion'
+import { bouquets, rub } from '../data'
+import { useOrder } from '../order'
+
+const perks = [
+  { icon: Truck, text: 'Доставка за 2 часа, бесплатно от 5 000 ₽' },
+  { icon: Camera, text: 'Пришлём фото букета перед отправкой' },
+  { icon: Leaf, text: 'Цветы от местных фермеров, стоят от 7 дней' },
+]
 
 export function Hero() {
-  const ref = useRef<HTMLElement>(null)
+  const order = useOrder()
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -90])
+  const featured = bouquets[0]
+  const rise = (d: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const, delay: d },
+  })
 
   return (
-    <section className="hero" id="top" ref={ref}>
-      <motion.div className="hero__title-wrap" style={{ y: titleY }}>
-        <Lines
-          as="h1"
-          className="hero__title"
-          onLoad
-          delay={0.35}
-          lines={['Flowers cut', 'at dawn,', 'arranged', 'by noon.']}
-        />
-      </motion.div>
-
-      <Unveil className="hero__image arch" onLoad delay={0.15} parallax={40}>
-        <Img name="hero" eager alt="Hand-tied bouquet of garden roses, astrantia and eucalyptus" sizes="(max-width: 768px) 88vw, 38vw" />
-      </Unveil>
-
-      <motion.figcaption
-        className="hero__caption"
-        initial={reduce ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 1 }}
-      >
-        Garden roses, astrantia and eucalyptus from this week's market.
-      </motion.figcaption>
+    <section className="hero" id="top">
+      <div className="hero__text">
+        <motion.p className="hero__note" {...rise(0.05)}>
+          Закажите до 18:00, и привезём сегодня
+        </motion.p>
+        <motion.h1 className="hero__title" {...rise(0.15)}>
+          Свежие букеты с доставкой по городу за 2 часа
+        </motion.h1>
+        <motion.p className="hero__lede" {...rise(0.25)}>
+          Собираем каждое утро из сезонных цветов. Букеты от {rub(2900)}, открытка в подарок.
+        </motion.p>
+        <motion.div className="hero__ctas" {...rise(0.35)}>
+          <a href="#catalog" className="btn btn--solid">
+            Выбрать букет
+          </a>
+          <a href="#custom" className="btn btn--line">
+            Собрать свой
+          </a>
+        </motion.div>
+        <motion.ul className="perks" {...rise(0.45)}>
+          {perks.map(({ icon: Icon, text }) => (
+            <li key={text}>
+              <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
+              <span>{text}</span>
+            </li>
+          ))}
+        </motion.ul>
+      </div>
 
       <motion.div
-        className="hero__aside"
-        initial={reduce ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.1, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+        className="hero__media"
+        initial={reduce ? false : { opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
       >
-        <p className="hero__lede">
-          Maison Sauge is a small atelier composing seasonal bouquets from local growers and our own walled garden.
-        </p>
-        <div className="hero__ctas">
-          <a href="#collection" className="btn btn--solid">
-            <span>Explore collection</span>
-          </a>
-          <a href="#visit" className="btn btn--line">
-            <span>Order a bouquet</span>
-          </a>
+        <div className="hero__img">
+          <Img name="hero" eager alt="Букет из садовых роз, астранции и эвкалипта" sizes="(max-width: 900px) 92vw, 45vw" />
         </div>
+        <motion.div className="hero__card" {...rise(0.7)}>
+          <div className="hero__card-thumb">
+            <Img name={featured.img} alt="" sizes="64px" />
+          </div>
+          <div>
+            <p className="hero__card-name">{featured.name}</p>
+            <p className="hero__card-price">{rub(featured.price)}</p>
+          </div>
+          <button className="btn btn--solid btn--sm" onClick={() => order(featured.id)}>
+            Заказать
+          </button>
+        </motion.div>
       </motion.div>
     </section>
   )

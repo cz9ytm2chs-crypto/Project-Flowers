@@ -1,25 +1,23 @@
 import { useEffect, useState } from 'react'
-import { scroller } from '../lenis'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { Phone } from 'lucide-react'
+import { scroller } from '../lenis'
+import { useOrder } from '../order'
 
 const links = [
-  { href: '#collection', label: 'Collection' },
-  { href: '#studio', label: 'Studio' },
-  { href: '#bespoke', label: 'Bespoke' },
-  { href: '#visit', label: 'Visit' },
+  { href: '#catalog', label: 'Каталог' },
+  { href: '#custom', label: 'Свой букет' },
+  { href: '#delivery', label: 'Доставка' },
+  { href: '#contacts', label: 'Контакты' },
 ]
 
 export function Nav() {
+  const order = useOrder()
   const { scrollY } = useScroll()
-  const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    const prev = scrollY.getPrevious() ?? 0
-    setHidden(y > prev && y > 240 && !open)
-    setScrolled(y > 40)
-  })
+  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 30))
 
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open)
@@ -32,15 +30,12 @@ export function Nav() {
 
   return (
     <>
-      <motion.header
-        className={`nav ${scrolled ? 'nav--solid' : ''}`}
-        animate={{ y: hidden ? '-110%' : '0%' }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <a href="#top" className="nav__brand" aria-label="Maison Sauge, back to top">
-          Maison Sauge
+      <header className={`nav ${scrolled ? 'nav--solid' : ''}`}>
+        <a href="#top" className="nav__brand" aria-label="Шалфей, наверх">
+          Шалфей
+          <small>цветочная мастерская</small>
         </a>
-        <nav aria-label="Main">
+        <nav aria-label="Основное меню">
           <ul className="nav__links">
             {links.map((l) => (
               <li key={l.href}>
@@ -51,52 +46,57 @@ export function Nav() {
             ))}
           </ul>
         </nav>
-        <a href="#visit" className="nav__order">
-          Order a bouquet
-        </a>
-        <button
-          className="nav__burger"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((o) => !o)}
-        >
-          <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+        <div className="nav__right">
+          <a href="tel:+79000142290" className="nav__phone">
+            <Phone size={16} aria-hidden="true" />
+            +7 900 014-22-90
+          </a>
+          <button className="btn btn--solid btn--sm" onClick={() => order()}>
+            Заказать букет
+          </button>
+        </div>
+        <button className="nav__burger" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)}>
+          <span className="sr-only">{open ? 'Закрыть меню' : 'Открыть меню'}</span>
           <span className={`burger ${open ? 'burger--open' : ''}`} aria-hidden="true">
             <i />
             <i />
           </span>
         </button>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {open && (
           <motion.div
             id="mobile-menu"
             className="menu"
-            initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-            exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.ul
-              initial="hide"
-              animate="show"
-              variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.3 } } }}
-            >
-              {[...links, { href: '#visit', label: 'Order a bouquet' }].map((l) => (
-                <li key={l.label} className="menu__item">
-                  <motion.a
-                    href={l.href}
-                    onClick={() => setOpen(false)}
-                    variants={{ hide: { y: '110%' }, show: { y: '0%' } }}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                  >
+            <ul>
+              {links.map((l) => (
+                <li key={l.href} className="menu__item">
+                  <a href={l.href} onClick={() => setOpen(false)}>
                     {l.label}
-                  </motion.a>
+                  </a>
                 </li>
               ))}
-            </motion.ul>
-            <p className="menu__foot">27 Linden Lane, Old Town · Tue–Sun, 9–19</p>
+            </ul>
+            <div className="menu__actions">
+              <button
+                className="btn btn--solid"
+                onClick={() => {
+                  setOpen(false)
+                  order()
+                }}
+              >
+                Заказать букет
+              </button>
+              <a href="tel:+79000142290" className="btn btn--line">
+                Позвонить
+              </a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

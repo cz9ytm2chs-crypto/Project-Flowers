@@ -1,45 +1,52 @@
 import { Img } from '../components/Img'
-import { Fade, Lines, Unveil } from '../components/Motion'
+import { Fade } from '../components/Motion'
 
-const facts = [
-  { k: 'Since 2014', v: 'in a former seed shop on Linden Lane' },
-  { k: 'Within 80 km', v: 'where every stem we use is grown' },
-  { k: 'No floral foam', v: 'only water, moss, twine and paper' },
+const works = [
+  { img: 'g1', alt: 'Вёдра со свежими цветами у витрины мастерской' },
+  { img: 'g7', alt: 'Свадебный букет из белых роз в крафтовой бумаге' },
+  { img: 'g4', alt: 'Персиковые георгины крупным планом' },
+  { img: 'g3', alt: 'Тёмная композиция из роз, протеи и анемонов' },
 ]
 
 export function About() {
   return (
-    <section className="about" id="studio" aria-labelledby="about-title">
-      <Unveil className="about__image" parallax={60}>
-        <Img name="about" alt="A single pale rose in a glass bottle, lit by late-afternoon sun" sizes="(max-width: 768px) 100vw, 48vw" />
-      </Unveil>
-
-      <div className="about__text">
-        <Lines
-          id="about-title"
-          className="about__title"
-          lines={['We follow', 'the season,', 'not the trend.']}
-        />
-        <Fade className="about__body" delay={0.2}>
-          <p className="dropcap">
-            Élise Moreau opened Maison Sauge in the old seed shop her grandmother ran. The shelves of paper packets became
-            a cold room, the counter became a workbench, and the garden behind it was replanted with roses, sweet peas and
-            herbs that never survive a delivery truck.
-          </p>
+    <section className="about" id="about" aria-labelledby="about-title">
+      <div className="about__row">
+        <div className="about__image">
+          <Img name="about" alt="Бледно-розовая роза в стеклянной бутылке" sizes="(max-width: 900px) 92vw, 40vw" />
+        </div>
+        <Fade className="about__text">
+          <h2 id="about-title" className="h2">
+            Небольшая мастерская на Липовой улице
+          </h2>
           <p>
-            We buy at the growers' market twice a week and cut from the garden every morning. What is good that week
-            decides the bouquet; we would rather send you three perfect stems than twenty tired ones.
+            «Шалфей» открылся в 2014 году в бывшем магазине семян. Дважды в неделю мы ездим на фермерский рынок, поэтому в
+            букетах только то, что сейчас в сезоне, и ничего лежалого.
           </p>
+          <dl className="facts">
+            <div>
+              <dt>12 лет</dt>
+              <dd>собираем букеты</dd>
+            </div>
+            <div>
+              <dt>4 флориста</dt>
+              <dd>в мастерской каждый день</dd>
+            </div>
+            <div>
+              <dt>80 км</dt>
+              <dd>от поля до вазы</dd>
+            </div>
+          </dl>
         </Fade>
-        <dl className="facts">
-          {facts.map((f, i) => (
-            <Fade key={f.k} delay={0.1 * i} className="facts__item">
-              <dt>{f.k}</dt>
-              <dd>{f.v}</dd>
-            </Fade>
-          ))}
-        </dl>
       </div>
+
+      <ul className="works" aria-label="Наши работы">
+        {works.map((w, i) => (
+          <Fade key={w.img} delay={0.06 * i} className="works__item" as="li">
+            <Img name={w.img} alt={w.alt} sizes="(max-width: 600px) 46vw, 23vw" />
+          </Fade>
+        ))}
+      </ul>
     </section>
   )
 }

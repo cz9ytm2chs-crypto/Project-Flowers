@@ -41,10 +41,23 @@ export function Lines({
 }
 
 /** Fades content in once, with an optional stagger for its direct motion children. */
-export function Fade({ children, className, delay = 0, y = 18 }: { children: ReactNode; className?: string; delay?: number; y?: number }) {
+export function Fade({
+  children,
+  className,
+  delay = 0,
+  y = 18,
+  as = 'div',
+}: {
+  children: ReactNode
+  className?: string
+  delay?: number
+  y?: number
+  as?: 'div' | 'li'
+}) {
   const reduce = useReducedMotion()
+  const Tag = as === 'li' ? motion.li : motion.div
   return (
-    <motion.div
+    <Tag
       className={className}
       initial={reduce ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -52,7 +65,7 @@ export function Fade({ children, className, delay = 0, y = 18 }: { children: Rea
       transition={{ duration: 0.9, ease, delay }}
     >
       {children}
-    </motion.div>
+    </Tag>
   )
 }
 
